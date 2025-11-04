@@ -1,0 +1,33 @@
+services:
+  web:
+    build: .
+    ports:
+      - "80:80"
+    volumes:
+      - ./src:/var/www/html:ro
+    depends_on:
+      - db
+    environment:
+      - DB_HOST=db
+      - DB_USER=appuser
+      - DB_PASS=apppass
+      - DB_NAME=appdb
+
+  db:
+    image: mysql:8.0
+    user: "33:33"
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpass
+      - MYSQL_DATABASE=appdb
+      - MYSQL_USER=appuser
+      - MYSQL_PASSWORD=apppass
+    command: bash -c "docker-entrypoint.sh mysqld"
+    volumes:
+      - ./src/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./mysql-custom.cnf:/etc/mysql/conf.d/custom.cnf
+      - ./src:/var/www/html
+    tmpfs:
+      - /var/lib/mysql
+
+volumes:
+  db_data:
